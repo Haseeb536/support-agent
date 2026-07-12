@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pip install pytest httpx 2>/dev/null || true
+      - run: |
+          if [ -f scripts/train_model.py ]; then python scripts/train_model.py; fi
+      - run: |
+          if [ -d tests ]; then pytest tests/ -q; fi
+      - run: |
+          python -c "from app.main import app; print('import ok', app.title)"
+
